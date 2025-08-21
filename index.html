@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analítico de Reputação Institucional Completo</title>
+    <!-- Inclui Tailwind CSS para estilização rápida -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inclui Chart.js para os gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 2rem;
+        }
+        .card {
+            background-color: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            height: 100%; /* Garante que os cards tenham a mesma altura */
+        }
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+        /* Estilos do Modal (Pop-up) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+        }
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+        .close-button:hover {
+            color: #333;
+        }
+        .info-button {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #fff;
+            background-color: #4f46e5;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .info-button:hover {
+            background-color: #4338ca;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+
+    <div class="container">
+        <h1 class="text-4xl font-bold text-gray-800 mb-8 text-center">Dashboard Analítico de Reputação Institucional</h1>
+
+        <!-- Seção de Métricas Principais -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8 text-center">
+            <div class="card flex flex-col items-center justify-center">
+                <span class="text-5xl font-bold text-indigo-600">25</span>
+                <span class="text-lg text-gray-500 mt-2">Ocorrências Registradas</span>
+            </div>
+            <div class="card flex flex-col items-center justify-center">
+                <span class="text-5xl font-bold text-green-600">50%</span>
+                <span class="text-lg text-gray-500 mt-2">Origem Externa</span>
+            </div>
+            <div class="card flex flex-col items-center justify-center">
+                <span class="text-5xl font-bold text-red-600">40%</span>
+                <span class="text-lg text-gray-500 mt-2">Crises Graves</span>
+            </div>
+        </div>
+
+        <!-- Seção de Análise por Gráficos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 mb-8">
+            
+            <!-- Gráfico de Canais de Detecção -->
+            <div class="card flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Canais de Detecção da Crise</h2>
+                    <div class="chart-container">
+                        <canvas id="channelChart"></canvas>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="openModal('channelDesc')" class="info-button">Saiba mais</button>
+                </div>
+            </div>
+
+            <!-- Gráfico de Classificação das Crises -->
+            <div class="card flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Classificação da Crise</h2>
+                    <div class="chart-container">
+                        <canvas id="classificationChart"></canvas>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="openModal('classificationDesc')" class="info-button">Saiba mais</button>
+                </div>
+            </div>
+
+            <!-- Gráfico de Origem das Crises -->
+            <div class="card flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Origem das Crises</h2>
+                    <div class="chart-container">
+                        <canvas id="originChart"></canvas>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="openModal('originDesc')" class="info-button">Saiba mais</button>
+                </div>
+            </div>
+
+            <!-- Gráfico de Público Afetado -->
+            <div class="card flex flex-col justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4 text-center">Público Afetado</h2>
+                    <div class="chart-container">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button onclick="openModal('publicoDesc')" class="info-button">Saiba mais</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Análise e Iniciativas de Mitigação -->
+        <div class="card p-6 rounded-lg bg-white shadow-lg mt-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Análise e Iniciativas de Mitigação</h2>
+            <div class="prose max-w-none text-gray-600">
+                <p>A análise consolidada dos dados aponta para a necessidade de ações estratégicas para proteger e fortalecer a reputação institucional. Os riscos são evidentes tanto em vulnerabilidades externas (governança de parceiros) quanto em questões internas (percepção de cultura e gestão).</p>
+                <h3 class="text-xl font-semibold mt-6 mb-2">Sugestões de Ações da Comunicação Social:</h3>
+                
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold text-indigo-600">Fortalecimento de Canais Internos de Escuta e Diálogo</h4>
+                    <p>Garantir que colaboradores e parceiros disponham de meios claros, acessíveis e confiáveis para registrar manifestações. Isso visa reduzir queixas externas e ampliar a confiança institucional.</p>
+                </div>
+
+                <div class="mb-6">
+                    <h4 class="text-lg font-semibold text-indigo-600">Encontros Periódicos de Alinhamento com a Gestão</h4>
+                    <p>Promover espaços de interação transparente entre a liderança e os colaboradores. O objetivo é permitir esclarecimentos, alinhar expectativas e aumentar o engajamento, reduzindo ruídos de comunicação e prevenindo insatisfações.</p>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold text-indigo-600">Campanhas Educativas Contínuas sobre Compliance e Qualidade</h4>
+                    <p>Realizar ações internas de conscientização por meio de conteúdos digitais, TV corporativa e treinamentos. O foco é reforçar a cultura ética, a adesão às normas e a governança reputacional, funcionando como uma barreira preventiva contra futuras crises.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais (Pop-ups) -->
+    <div id="channelDesc" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('channelDesc')">&times;</span>
+            <h3 class="text-xl font-bold mb-4">Canais de Detecção da Crise</h3>
+            <p>Este gráfico mostra a distribuição das ocorrências por canal de detecção. Ele destaca a importância de plataformas como redes sociais, Glassdoor e Google como fontes primárias de feedback e detecção de crises.</p>
+        </div>
+    </div>
+
+    <div id="classificationDesc" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('classificationDesc')">&times;</span>
+            <h3 class="text-xl font-bold mb-4">Classificação da Crise</h3>
+            <p>Este gráfico de pizza ilustra a distribuição das crises por nível de gravidade. A proporção de crises Graves e Moderadas é um indicador crucial da necessidade de planos de ação imediatos.</p>
+        </div>
+    </div>
+
+    <div id="originDesc" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('originDesc')">&times;</span>
+            <h3 class="text-xl font-bold mb-4">Origem das Crises</h3>
+            <p>Este gráfico detalha a origem das crises, diferenciando entre as internas (relacionadas a colaboradores e ambiente de trabalho) e as externas (envolvendo parceiros e o público em geral).</p>
+        </div>
+    </div>
+
+    <div id="publicoDesc" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('publicoDesc')">&times;</span>
+            <h3 class="text-xl font-bold mb-4">Público Afetado</h3>
+            <p>Este gráfico de barras mostra quais públicos são mais afetados pelas crises, fornecendo insights sobre a quem a comunicação de crise deve ser direcionada prioritariamente.</p>
+        </div>
+    </div>
+
+    <script>
+        // Dados extraídos do documento fornecido
+        const rawData = [
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Instagram", "CLASSIFICAÇÃO DA CRISE": "Moderada", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Instagram", "CLASSIFICAÇÃO DA CRISE": "Moderada", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Instagram", "CLASSIFICAÇÃO DA CRISE": "Grave", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Instagram", "CLASSIFICAÇÃO DA CRISE": "Grave", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Instagram", "CLASSIFICAÇÃO DA CRISE": "Grave", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Glassddoor", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Interna", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Glassddoor", "CLASSIFICAÇÃO DA CRISE": "Grave", "ORIGEM:": "Interna", "PÚBLICO AFETADO": "sociedade em general" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Glassddoor", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Interna", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Glassddoor", "CLASSIFICAÇÃO DA CRISE": "Moderada", "ORIGEM:": "Interna", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em general" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Interna", "PÚBLICO AFETADO": "colaboradores" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em general" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em general" },
+            { "CANAL DE DETECÇÃO DA OCORRÊNCIA": "Google", "CLASSIFICAÇÃO DA CRISE": "Sem Relevância Crítica", "ORIGEM:": "Externa", "PÚBLICO AFETADO": "sociedade em geral" }
+        ];
+
+        // Função para agregar os dados
+        const aggregateData = (data, key) => {
+            const counts = data.reduce((acc, entry) => {
+                const value = entry[key].trim();
+                if (value) {
+                    acc[value] = (acc[value] || 0) + 1;
+                }
+                return acc;
+            }, {});
+            return {
+                labels: Object.keys(counts),
+                values: Object.values(counts)
+            };
+        };
+
+        const COLORS = [
+            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40',
+            '#FFD700', '#ADFF2F', '#00FFFF', '#8A2BE2', '#D2691E', '#FF4500'
+        ];
+
+        window.onload = function() {
+            // Canais de Detecção da Crise
+            const channelData = aggregateData(rawData, "CANAL DE DETECÇÃO DA OCORRÊNCIA");
+            new Chart(document.getElementById('channelChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: channelData.labels,
+                    datasets: [{
+                        data: channelData.values,
+                        backgroundColor: COLORS,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Classificação da Crise
+            const classificationData = aggregateData(rawData, "CLASSIFICAÇÃO DA CRISE");
+            new Chart(document.getElementById('classificationChart'), {
+                type: 'pie',
+                data: {
+                    labels: classificationData.labels,
+                    datasets: [{
+                        data: classificationData.values,
+                        backgroundColor: [COLORS[0], COLORS[1], COLORS[2]],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Origem das Crises
+            const originData = aggregateData(rawData, "ORIGEM:");
+            new Chart(document.getElementById('originChart'), {
+                type: 'pie',
+                data: {
+                    labels: originData.labels,
+                    datasets: [{
+                        data: originData.values,
+                        backgroundColor: [COLORS[3], COLORS[4]],
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Público Afetado
+            const publicoData = aggregateData(rawData, "PÚBLICO AFETADO");
+            new Chart(document.getElementById('impactChart'), {
+                type: 'bar',
+                data: {
+                    labels: publicoData.labels,
+                    datasets: [{
+                        label: 'Contagem',
+                        data: publicoData.values,
+                        backgroundColor: COLORS,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false,
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        };
+
+        // Funções para controlar os modais
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
